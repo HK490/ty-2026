@@ -246,6 +246,14 @@ input[type="file"] {
   pointer-events: none;
 }
 
+.grid-cell:not(.has-image) .preview-img {
+  display: none !important;
+}
+
+.grid-cell.has-image .preview-img {
+  display: block;
+}
+
 /* Stack buttons tightly on narrow mobile cells if needed */
 @media (max-width: 420px) {
   .cell-actions {

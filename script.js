@@ -3,6 +3,110 @@ const rows = 5;
 const totalCells = cols * rows; // 3 columns x 5 rows = 15 cells
 const STORAGE_KEY = "grid_images_3x5";
 const grid = document.getElementById("imageGrid");
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://jkbeccmhztfzopjgmgly.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_N3_TEaxP82kzPco2A35TUg_xMtOoUj5";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const TOTAL_SLOTS = 15;
+const grid = document.getElementById("cardGrid");
+
+function createGridSlots() {
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  for (let i = 1; i <= TOTAL_SLOTS; i++) {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.id = `slot-${i}`;
+    slot.innerHTML = `<span>Tap to Upload</span><input type="file" accept="image/*" />`;
+
+    const input = slot.querySelector("input");
+
+    slot.addEventListener("click", () => {
+      if (!slot.classList.contains("filled")) {
+        input.click();
+      }
+    });
+
+    input.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      await uploadImage(file, i, slot);
+    });
+
+    grid.appendChild(slot);
+  }
+}
+
+async function loadSavedSlots() {
+  const { data, error } = await supabase
+    .from("card_slots")
+    .select("slot_id, image_url");
+
+  if (error) {
+    console.error("Error loading slots:", error);
+    return;
+  }
+
+  data?.forEach((row) => {
+    renderPhotoInSlot(row.slot_id, row.image_url);
+  });
+}
+
+function renderPhotoInSlot(slotId, imageUrl) {
+  const slot = document.getElementById(`slot-${slotId}`);
+  if (!slot) return;
+  slot.classList.add("filled");
+  slot.innerHTML = `<img src="${imageUrl}" alt="Uploaded photo ${slotId}" />`;
+}
+
+async function uploadImage(file, slotId, slotElement) {
+  const previousContent = slotElement.innerHTML;
+  slotElement.innerHTML = `<span>Uploading...</span>`;
+
+  const rawExt = file.name.includes(".") ? file.name.split(".").pop() : "jpg";
+  const fileExt = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const filePath = `slot-${slotId}-${Date.now()}.${fileExt}`;
+
+  // 1. Upload image to the public 'card-images' bucket
+  const { error: uploadError } = await supabase.storage
+    .from("card-images")
+    .upload(filePath, file);
+
+  if (uploadError) {
+    console.error("Storage upload error:", uploadError);
+    alert("Upload failed. Please try again.");
+    slotElement.innerHTML = previousContent;
+    return;
+  }
+
+  // 2. Get the public URL for the uploaded image
+  const { data: urlData } = supabase.storage
+    .from("card-images")
+    .getPublicUrl(filePath);
+
+  const publicUrl = urlData.publicUrl;
+
+  // 3. Save the slot assignment in 'card_slots' (fails if slot_id already exists)
+  const { error: dbError } = await supabase
+    .from("card_slots")
+    .insert({ slot_id: slotId, image_url: publicUrl });
+
+  if (dbError) {
+    console.error("Database insert error:", dbError);
+    alert("Someone just claimed this spot! Refreshing grid...");
+    createGridSlots();
+    await loadSavedSlots();
+    return;
+  }
+
+  renderPhotoInSlot(slotId, publicUrl);
+}
+
+createGridSlots();
+loadSavedSlots();
 
 let savedImages = {};
 try {

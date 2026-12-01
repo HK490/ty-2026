@@ -186,6 +186,23 @@ input[type="file"] {
   pointer-events: none;
 }
 
+.slot {
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+.slot.filled {
+  cursor: default;
+}
+
+.slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* Stack buttons tightly on narrow mobile cells if needed */
 @media (max-width: 420px) {
   .cell-actions {

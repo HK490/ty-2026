@@ -2,7 +2,6 @@ const cols = 3;
 const rows = 5;
 const totalCells = cols * rows; // 3 columns x 5 rows = 15 cells
 const STORAGE_KEY = "grid_images_3x5";
-const grid = document.getElementById("imageGrid");
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://jkbeccmhztfzopjgmgly.supabase.co";

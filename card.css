@@ -20,7 +20,6 @@ body {
   font-weight: 600;
   color: #1f2937;
   margin: 0 0 12px 0;
-  text-align: center;
 }
 
 /* 3 columns x 5 rows */
@@ -198,5 +197,58 @@ input[type="file"] {
     max-width: 110px;
     padding: 6px 8px;
     font-size: 0.74rem;
+  }
+}
+
+/* Fit all 5 rows x 3 columns onto a single printed page */
+@media print {
+  @page {
+    size: portrait;
+    margin: 0.4in;
+  }
+
+  body {
+    background-color: #ffffff;
+    padding: 0;
+    margin: 0;
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .grid-title {
+    max-width: 100%;
+    font-size: 0.95rem;
+    margin: 0 0 6px 0;
+  }
+
+  .image-grid {
+    max-width: 100%;
+    width: 100%;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 0;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .grid-cell {
+    aspect-ratio: auto;
+    height: 1.7in; /* 5 rows * 1.7in + gaps fits comfortably inside ~10.2in printable height */
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    background-color: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .grid-cell.has-image {
+    border-color: #94a3b8;
+  }
+
+  .cell-actions,
+  .upload-label {
+    display: none !important;
   }
 }

@@ -1,0 +1,202 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #f4f4f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  margin: 0;
+}
+
+.grid-title {
+  width: 100%;
+  max-width: 720px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 12px 0;
+  text-align: center;
+}
+
+/* 3 columns x 5 rows */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0.75rem;
+  }
+
+  .image-grid {
+    gap: 6px;
+    padding: 8px;
+  }
+}
+
+.grid-cell {
+  border: 2px dashed #cbd5e1;
+  border-radius: 8px;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  background-color: #f8fafc;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.grid-cell:hover {
+  background-color: #eff6ff;
+  border-color: #3b82f6;
+}
+
+.grid-cell.has-image {
+  border-style: solid;
+  border-color: #e2e8f0;
+}
+
+/* Default empty-cell upload prompt */
+.upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 500;
+  position: relative;
+  z-index: 2;
+  touch-action: manipulation;
+  transition: opacity 0.2s;
+}
+
+.grid-cell.has-image .upload-label {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-icon {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+  fill: #64748b;
+}
+
+.grid-cell:hover .upload-icon {
+  fill: #2563eb;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* Side-by-side hover action buttons */
+.cell-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: rgba(15, 23, 42, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  z-index: 3;
+}
+
+.grid-cell:hover .cell-actions {
+  opacity: 1;
+  visibility: visible;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #ffffff;
+  touch-action: manipulation;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.action-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.btn-upload {
+  background-color: #2563eb;
+}
+
+.btn-upload:hover {
+  background-color: #1d4ed8;
+}
+
+.btn-remove {
+  background-color: #ef4444;
+}
+
+.btn-remove:hover {
+  background-color: #dc2626;
+}
+
+/* Disable the Remove button when the cell has no image */
+.grid-cell:not(.has-image) .btn-remove {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Stack buttons tightly on narrow mobile cells if needed */
+@media (max-width: 420px) {
+  .cell-actions {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .action-btn {
+    width: 100%;
+    max-width: 110px;
+    padding: 6px 8px;
+    font-size: 0.74rem;
+  }
+}

@@ -11,27 +11,39 @@ body {
   align-items: center;
   padding: 1rem;
   margin: 0;
+  color: #1f2937;
 }
 
+h1,
 .grid-title {
   width: 100%;
   max-width: 720px;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: #1f2937;
   margin: 0 0 12px 0;
   text-align: center;
 }
 
-/* 3 columns x 5 rows */
-.image-grid {
+.subtitle {
+  width: 100%;
+  max-width: 720px;
+  font-size: 0.9rem;
+  color: #64748b;
+  margin: 0 0 16px 0;
+  text-align: center;
+}
+
+/* 3 columns x 5 rows grid container */
+.image-grid,
+.grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   width: 100%;
   max-width: 720px;
   background: #ffffff;
-  padding: 10px;
+  padding: 12px;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -41,30 +53,46 @@ body {
     padding: 0.75rem;
   }
 
-  .image-grid {
+  .image-grid,
+  .grid {
     gap: 6px;
     padding: 8px;
   }
 }
 
-.grid-cell {
+/* Individual square card cells */
+.grid-cell,
+.slot {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
   border: 2px dashed #cbd5e1;
   border-radius: 8px;
-  aspect-ratio: 1 / 1;
   position: relative;
   overflow: hidden;
   background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
 
-.grid-cell:hover {
+.grid-cell:hover:not(.has-image):not(.filled),
+.slot:hover:not(.has-image):not(.filled) {
   background-color: #eff6ff;
   border-color: #3b82f6;
 }
 
-.grid-cell.has-image {
+.grid-cell.has-image,
+.grid-cell.filled,
+.slot.has-image,
+.slot.filled {
   border-style: solid;
   border-color: #e2e8f0;
+  background-color: #ffffff;
+  cursor: default;
 }
 
 /* Default empty-cell upload prompt */
@@ -75,6 +103,8 @@ body {
   justify-content: center;
   width: 100%;
   height: 100%;
+  padding: 8px;
+  text-align: center;
   cursor: pointer;
   color: #64748b;
   font-size: 0.85rem;
@@ -85,9 +115,22 @@ body {
   transition: opacity 0.2s;
 }
 
-.grid-cell.has-image .upload-label {
+.grid-cell.has-image .upload-label,
+.grid-cell.filled .upload-label,
+.slot.has-image .upload-label,
+.slot.filled .upload-label {
   opacity: 0;
   pointer-events: none;
+}
+
+.grid-cell > span,
+.slot > span {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 8px;
+  text-align: center;
+  z-index: 2;
 }
 
 .upload-icon {
@@ -97,7 +140,8 @@ body {
   fill: #64748b;
 }
 
-.grid-cell:hover .upload-icon {
+.grid-cell:hover .upload-icon,
+.slot:hover .upload-icon {
   fill: #2563eb;
 }
 
@@ -105,15 +149,29 @@ input[type="file"] {
   display: none;
 }
 
-.preview-img {
+/* Uploaded photo styling */
+.preview-img,
+.grid-cell img,
+.slot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: none;
+  display: block;
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
+}
+
+.preview-img {
+  display: none;
+}
+
+.grid-cell.has-image .preview-img,
+.grid-cell.filled .preview-img,
+.slot.has-image .preview-img,
+.slot.filled .preview-img {
+  display: block;
 }
 
 /* Side-by-side hover action buttons */
@@ -132,7 +190,8 @@ input[type="file"] {
   z-index: 3;
 }
 
-.grid-cell:hover .cell-actions {
+.grid-cell:hover .cell-actions,
+.slot:hover .cell-actions {
   opacity: 1;
   visibility: visible;
 }
@@ -181,26 +240,10 @@ input[type="file"] {
 }
 
 /* Disable the Remove button when the cell has no image */
-.grid-cell:not(.has-image) .btn-remove {
+.grid-cell:not(.has-image) .btn-remove,
+.slot:not(.has-image) .btn-remove {
   opacity: 0.45;
   pointer-events: none;
-}
-
-.slot {
-  cursor: pointer;
-  overflow: hidden;
-  position: relative;
-}
-
-.slot.filled {
-  cursor: default;
-}
-
-.slot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 /* Stack buttons tightly on narrow mobile cells if needed */
@@ -234,13 +277,19 @@ input[type="file"] {
     print-color-adjust: exact;
   }
 
+  h1,
   .grid-title {
     max-width: 100%;
     font-size: 0.95rem;
     margin: 0 0 6px 0;
   }
 
-  .image-grid {
+  .subtitle {
+    display: none;
+  }
+
+  .image-grid,
+  .grid {
     max-width: 100%;
     width: 100%;
     gap: 4px;
@@ -251,17 +300,22 @@ input[type="file"] {
     page-break-inside: avoid;
   }
 
-  .grid-cell {
+  .grid-cell,
+  .slot {
     aspect-ratio: auto;
-    height: 1.7in; /* 5 rows * 1.7in + gaps fits comfortably inside ~10.2in printable height */
+    height: 1.7in;
     border: 1px solid #cbd5e1;
     border-radius: 2px;
     background-color: #ffffff;
+    cursor: default;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .grid-cell.has-image {
+  .grid-cell.has-image,
+  .grid-cell.filled,
+  .slot.has-image,
+  .slot.filled {
     border-color: #94a3b8;
   }
 
